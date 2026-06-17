@@ -1,0 +1,36 @@
+---
+- name: Manage Palo Alto security policy
+  hosts: firewalls
+  connection: local
+  gather_facts: false
+
+  vars_files:
+    - vars/security_rules.yml
+
+  tasks:
+    - name: Apply security rules
+      paloaltonetworks.panos.panos_security_rule:
+        provider: "{{ panos_provider }}"
+        rule_name: "{{ item.name }}"
+        source_zone: "{{ item.source_zone }}"
+        destination_zone: "{{ item.destination_zone }}"
+        source_ip: "{{ item.source_ip | default(['any']) }}"
+        destination_ip: "{{ item.destination_ip | default(['any']) }}"
+        application: "{{ item.application | default(['any']) }}"
+        service: "{{ item.service | default(['application-default']) }}"
+        action: "{{ item.action | default('allow') }}"
+        log_end: "{{ item.log_end | default(true) }}"
+        description: "{{ item.description | default(omit) }}"
+        tag_name: "{{ item.tags | default(omit) }}"
+        state: "{{ item.state | default('present') }}"
+      loop: "{{ security_rules }}"
+      loop_control:
+        label: "{{ item.name }}"
+      notify: Commit candidate configuration
+
+  handlers:
+    # Runs once at the end, and only if at least one rule actually changed,
+    # so re-running a no-op play won't trigger an unnecessary commit.
+    - name: Commit candidate configuration
+      paloaltonetworks.panos.panos_commit_firewall:
+        provider: "{{ panos_provider }}"

@@ -1,0 +1,5 @@
+---
+# Secret values. ENCRYPT THIS FILE before committing it anywhere:
+#   ansible-vault encrypt group_vars/vault.yml
+# Edit later with:  ansible-vault edit group_vars/vault.yml
+panos_password: change-me

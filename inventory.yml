@@ -1,0 +1,10 @@
+---
+# The PAN-OS modules run on the control node and talk to the firewall over its
+# API, so the play uses `connection: local`. `ansible_host` is the firewall's
+# management IP and feeds the provider dict in group_vars/firewalls.yml.
+all:
+  children:
+    firewalls:
+      hosts:
+        firewall01:
+          ansible_host: 192.0.2.1

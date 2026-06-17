@@ -1,0 +1,12 @@
+---
+# Connection details shared by every task that targets the firewalls group.
+# Defined once here so individual tasks just reference `panos_provider`.
+#
+# `panos_password` lives in the encrypted vault.yml in this same folder, so it
+# is loaded automatically and never sits in plaintext.
+panos_username: admin
+
+panos_provider:
+  ip_address: "{{ ansible_host }}"
+  username: "{{ panos_username }}"
+  password: "{{ panos_password }}"

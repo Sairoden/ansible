@@ -1,0 +1,12 @@
+# https://ansible.readthedocs.io/projects/lint/configuring/
+exclude_paths:
+  - .cache/
+  - group_vars/vault.yml   # encrypted; lint can't parse ciphertext
+
+# vault.yml is encrypted, so don't flag it as "no free-form vars" etc.
+skip_list:
+  - var-naming[no-role-prefix]
+
+# Treat warnings as warnings, not hard failures, during local dev.
+warn_list:
+  - yaml[line-length]

@@ -1,0 +1,53 @@
+---
+# The security policy, defined as data. The play loops over this list, so adding,
+# editing, or removing a rule is just editing this file.
+#
+# Per-rule keys:
+#   name              (required) unique rule name
+#   source_zone       (required) list of source zones
+#   destination_zone  (required) list of destination zones
+#   source_ip         list, default ["any"]
+#   destination_ip    list, default ["any"]
+#   application        list, default ["any"]   (App-ID names, e.g. web-browsing, ssl)
+#   service            list, default ["application-default"]
+#   action            allow | deny | drop | reset-client | reset-server | reset-both  (default allow)
+#   log_end           bool, default true
+#   description       optional free text
+#   tags              optional list of tag names (the tags must already exist on the firewall)
+#   state             present | absent  (default present) — set "absent" to delete a rule
+#
+# Rules are created bottom-up in list order. Reorder the list to reorder the policy.
+
+security_rules:
+  - name: Allow-Web-Outbound
+    description: Permit standard web browsing from trust to untrust
+    source_zone: ["trust"]
+    destination_zone: ["untrust"]
+    source_ip: ["any"]
+    destination_ip: ["any"]
+    application: ["web-browsing", "ssl"]
+    service: ["application-default"]
+    action: "allow"
+    log_end: true
+
+  - name: Allow-DNS-Outbound
+    description: Permit DNS lookups to the internet
+    source_zone: ["trust"]
+    destination_zone: ["untrust"]
+    source_ip: ["any"]
+    destination_ip: ["any"]
+    application: ["dns"]
+    service: ["application-default"]
+    action: "allow"
+    log_end: true
+
+  - name: Deny-All-Catch-All
+    description: Explicitly deny and log anything not matched above
+    source_zone: ["any"]
+    destination_zone: ["any"]
+    source_ip: ["any"]
+    destination_ip: ["any"]
+    application: ["any"]
+    service: ["any"]
+    action: "deny"
+    log_end: true
