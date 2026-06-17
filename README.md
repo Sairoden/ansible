@@ -9,6 +9,35 @@ command, and Ansible creates/updates them all and commits the change.
 
 ---
 
+## Already on Linux or Mac? (Quick start)
+
+If you'll run this from a machine that already has Ansible (a Linux/Mac control
+node), **skip Steps 1–3** below — those are only for installing Linux on Windows.
+Do this instead, from inside the project folder:
+
+```bash
+# 1. Install the Palo Alto collection + SDK (once)
+ansible-galaxy collection install -r requirements.yml
+pip install pan-os-python
+
+# 2. Set the firewall IP, username, and password
+nano inventory.yml                 # set ansible_host: <firewall management IP>
+nano group_vars/firewalls.yml      # set panos_username if not "admin"
+nano group_vars/vault.yml          # set the real firewall password
+ansible-vault encrypt group_vars/vault.yml   # encrypt it (make up a vault passphrase)
+
+# 3. Test (no changes), then apply
+ansible-playbook security_policy.yml --check   # dry run
+ansible-playbook security_policy.yml           # apply + commit
+```
+
+That's the whole flow. Steps 4–7 below explain these same commands in more
+detail, and the [How to add/change/delete rules](#how-to-add-change-or-delete-rules),
+[Troubleshooting](#troubleshooting), and [Glossary](#glossary) sections apply to
+everyone regardless of OS.
+
+---
+
 ## Table of contents
 
 1. [What you need before starting](#1-what-you-need-before-starting)
